@@ -1,3 +1,4 @@
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
@@ -11,6 +12,7 @@ package modelo;
 public abstract class Producto {
     
     public abstract boolean tieneStockBajo();
+    
     
     protected String nombre;
     protected double precio;
@@ -65,5 +67,27 @@ public abstract class Producto {
     }
     
     
+    /////////////////////////////////////////////////
+    public boolean venderUnidades(int cantidad){
+        if (cantidad <= stock) {
+            stock-= cantidad;
+            return true;
+        } else {
+            return false;
+        }
+    }
+    
+    public String generarCupon(double montoVenta){
+        
+        
+        if (montoVenta > 2000) {
+            int numero = (int) (Math.random() * 10000);
+            String codigoCupon = "PROMO" + numero;
+            return codigoCupon;
+        } else {
+            return "";
+        }
+        
+    }
     
 }
