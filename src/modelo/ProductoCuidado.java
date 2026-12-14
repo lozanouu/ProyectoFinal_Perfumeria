@@ -27,4 +27,9 @@ public class ProductoCuidado extends Producto {
             return false;
         }
     }
+
+    @Override
+    public String generarCupon(int cantidadVendida) {
+        return "";
+    }
 }

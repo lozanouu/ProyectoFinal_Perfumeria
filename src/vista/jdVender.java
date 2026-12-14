@@ -4,11 +4,16 @@
  */
 package vista;
 
+import modelo.Producto;
+
 /**
  *
  * @author ADMINISTRADOR
  */
 public class jdVender extends javax.swing.JDialog {
+    
+    private Menu principal;
+    private Producto producto;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(jdVender.class.getName());
 
@@ -19,6 +24,19 @@ public class jdVender extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
     }
+
+    public jdVender(java.awt.Frame parent, boolean modal, Menu principal, Producto producto) {
+    super(parent, modal);
+    initComponents();
+    this.principal = principal;
+    this.producto = producto;
+    txtNombre.setText(producto.getNombre());
+    txtCantDisponible.setText(String.valueOf(producto.getStock()));
+    txtNombre.setEditable(false);
+    txtCantDisponible.setEditable(false);
+    txtResultado.setEditable(false);
+    txtTotal.setEditable(false);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -34,10 +52,12 @@ public class jdVender extends javax.swing.JDialog {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
         txtNombre = new javax.swing.JTextField();
         txtCantDisponible = new javax.swing.JTextField();
         txtCantidadVenta = new javax.swing.JTextField();
         txtResultado = new javax.swing.JTextField();
+        txtTotal = new javax.swing.JTextField();
         bConfirmar = new javax.swing.JButton();
         bCancelar = new javax.swing.JButton();
 
@@ -52,21 +72,21 @@ public class jdVender extends javax.swing.JDialog {
 
         jLabel3.setText("Cantidad:");
 
-        jLabel4.setText("Resultado:");
+        jLabel4.setText("Cupón:");
 
-        txtNombre.setText("                    ");
+        jLabel5.setText("Total:");
+
         txtNombre.addActionListener(this::txtNombreActionPerformed);
 
-        txtCantDisponible.setText("                    ");
-
-        txtCantidadVenta.setText("                    ");
         txtCantidadVenta.addActionListener(this::txtCantidadVentaActionPerformed);
 
-        txtResultado.setText("                    ");
+        txtResultado.addActionListener(this::txtResultadoActionPerformed);
 
         bConfirmar.setText("CONFIRMAR");
+        bConfirmar.addActionListener(this::bConfirmarActionPerformed);
 
         bCancelar.setText("CANCELAR");
+        bCancelar.addActionListener(this::bCancelarActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -75,21 +95,23 @@ public class jdVender extends javax.swing.JDialog {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(53, 53, 53)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel5)
                     .addComponent(jLabel4)
                     .addComponent(jLabel3)
                     .addComponent(jLabel2)
                     .addComponent(jLabel1))
                 .addGap(35, 35, 35)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtCantDisponible, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtCantidadVenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtResultado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(71, 71, 71)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(txtNombre, javax.swing.GroupLayout.DEFAULT_SIZE, 84, Short.MAX_VALUE)
+                    .addComponent(txtCantDisponible)
+                    .addComponent(txtCantidadVenta)
+                    .addComponent(txtResultado)
+                    .addComponent(txtTotal))
+                .addGap(51, 51, 51)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(bConfirmar, javax.swing.GroupLayout.DEFAULT_SIZE, 119, Short.MAX_VALUE)
                     .addComponent(bCancelar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(0, 104, Short.MAX_VALUE))
+                .addGap(0, 115, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -116,6 +138,10 @@ public class jdVender extends javax.swing.JDialog {
                             .addComponent(jLabel4)
                             .addComponent(txtResultado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addComponent(bCancelar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(txtTotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(73, Short.MAX_VALUE))
         );
 
@@ -140,12 +166,46 @@ public class jdVender extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtNombreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNombreActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_txtNombreActionPerformed
 
     private void txtCantidadVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCantidadVentaActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_txtCantidadVentaActionPerformed
+
+    private void bConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bConfirmarActionPerformed
+        try {
+            int cantidad = Integer.parseInt(txtCantidadVenta.getText());
+            boolean exito = producto.venderUnidades(cantidad);
+            if (exito) {
+                double total = producto.getPrecio() * cantidad;
+                txtTotal.setText(String.valueOf(total));
+                String cupon = producto.generarCupon(cantidad);
+                String mensaje = "Venta exitosa - Total: " + total;
+                if (!cupon.equals("")) {
+                    mensaje += " - Cupón: " + cupon;
+                }
+                if (producto.getStock() == 0) {
+                    principal.eliminarProducto(producto);
+                    mensaje += "\nSe vendieron todas las unidades disponibles. " + producto.getNombre() + " ya no tiene existencias y fue eliminado del inventario";
+                } else {
+                    principal.actualizarTabla();
+                }
+                javax.swing.JOptionPane.showMessageDialog(this, mensaje);
+                dispose();
+            } else {
+                txtResultado.setText("Stock insuficiente");
+            }
+        } catch (NumberFormatException e) {
+            txtResultado.setText("Cantidad inválida");
+        }
+    }//GEN-LAST:event_bConfirmarActionPerformed
+
+    private void bCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bCancelarActionPerformed
+        dispose();
+    }//GEN-LAST:event_bCancelarActionPerformed
+
+    private void txtResultadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtResultadoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtResultadoActionPerformed
 
     /**
      * @param args the command line arguments
@@ -191,10 +251,12 @@ public class jdVender extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JTextField txtCantDisponible;
     private javax.swing.JTextField txtCantidadVenta;
     private javax.swing.JTextField txtNombre;
     private javax.swing.JTextField txtResultado;
+    private javax.swing.JTextField txtTotal;
     // End of variables declaration//GEN-END:variables
 }

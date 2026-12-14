@@ -10,6 +10,15 @@ package vista;
  */
 public class jdAgregar extends javax.swing.JDialog {
     
+    private Menu principal;
+
+    //BOB el Constructor
+    public jdAgregar(java.awt.Frame parent, boolean modal, Menu principal) {
+        super(parent, modal);
+        initComponents();
+        this.principal = principal;
+    }
+    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(jdAgregar.class.getName());
 
     /**
@@ -55,16 +64,13 @@ public class jdAgregar extends javax.swing.JDialog {
 
         jLabel4.setText("Tipo:");
 
-        txtNombre.setText("                     ");
         txtNombre.addActionListener(this::txtNombreActionPerformed);
 
-        txtPrecio.setText("                     ");
-
-        txtStock.setText("                     ");
-
         bGuardar.setText("GUARDAR");
+        bGuardar.addActionListener(this::bGuardarActionPerformed);
 
         bCancelar.setText("CANCELAR");
+        bCancelar.addActionListener(this::bCancelarActionPerformed);
 
         cmbTipo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Perfume", "Cuidado Personal" }));
 
@@ -153,6 +159,36 @@ public class jdAgregar extends javax.swing.JDialog {
     private void txtNombreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNombreActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNombreActionPerformed
+
+    private void bGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuardarActionPerformed
+        // TODO add your handling code here:
+        
+        //AGREGAR
+        try {
+        String nombre = txtNombre.getText();
+        double precio = Double.parseDouble(txtPrecio.getText());
+        int stock = Integer.parseInt(txtStock.getText());
+        String tipo = (String) cmbTipo.getSelectedItem();
+        String dato = txtDato.getText();
+
+        modelo.Producto nuevo;
+        if (tipo.equals("Perfume")) {
+            nuevo = new modelo.Perfume(nombre, precio, stock, 0, dato);
+        } else {
+            nuevo = new modelo.ProductoCuidado(nombre, precio, stock, dato);
+        }
+
+        principal.agregarProducto(nuevo);
+        dispose();
+    } catch (NumberFormatException e) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Precio y stock deben ser números válidos");
+    }
+    }//GEN-LAST:event_bGuardarActionPerformed
+
+    private void bCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bCancelarActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_bCancelarActionPerformed
 
     /**
      * @param args the command line arguments

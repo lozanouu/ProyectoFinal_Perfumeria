@@ -9,7 +9,7 @@ package modelo;
  *
  * @author ADMINISTRADOR
  */
-public abstract class Producto {
+public abstract class Producto implements java.io.Serializable{
     
     public abstract boolean tieneStockBajo();
     
@@ -77,17 +77,17 @@ public abstract class Producto {
         }
     }
     
-    public String generarCupon(double montoVenta){
-        
-        
-        if (montoVenta > 2000) {
+    public String generarCupon(int cantidadVendida){
+
+
+        if (cantidadVendida > 3) {
             int numero = (int) (Math.random() * 10000);
             String codigoCupon = "PROMO" + numero;
             return codigoCupon;
         } else {
             return "";
         }
-        
+
     }
     
 }
