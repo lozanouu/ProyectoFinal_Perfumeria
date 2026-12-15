@@ -65,11 +65,13 @@ public class jdVender extends javax.swing.JDialog {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
         txtNombre = new javax.swing.JTextField();
         txtCantDisponible = new javax.swing.JTextField();
         txtCantidadVenta = new javax.swing.JTextField();
         txtResultado = new javax.swing.JTextField();
         txtTotal = new javax.swing.JTextField();
+        txtCuponUsar = new javax.swing.JTextField();
         bConfirmar = new javax.swing.JButton();
         bCancelar = new javax.swing.JButton();
 
@@ -87,6 +89,8 @@ public class jdVender extends javax.swing.JDialog {
         jLabel4.setText("Cupón:");
 
         jLabel5.setText("Total:");
+
+        jLabel6.setText("Usar cupón:");
 
         txtNombre.addActionListener(this::txtNombreActionPerformed);
 
@@ -107,6 +111,7 @@ public class jdVender extends javax.swing.JDialog {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(53, 53, 53)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel6)
                     .addComponent(jLabel5)
                     .addComponent(jLabel4)
                     .addComponent(jLabel3)
@@ -118,7 +123,8 @@ public class jdVender extends javax.swing.JDialog {
                     .addComponent(txtCantDisponible)
                     .addComponent(txtCantidadVenta)
                     .addComponent(txtResultado)
-                    .addComponent(txtTotal))
+                    .addComponent(txtTotal)
+                    .addComponent(txtCuponUsar))
                 .addGap(51, 51, 51)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(bConfirmar, javax.swing.GroupLayout.DEFAULT_SIZE, 119, Short.MAX_VALUE)
@@ -154,7 +160,11 @@ public class jdVender extends javax.swing.JDialog {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
                     .addComponent(txtTotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(73, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel6)
+                    .addComponent(txtCuponUsar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(30, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -190,6 +200,16 @@ public class jdVender extends javax.swing.JDialog {
                 txtResultado.setText("Cantidad inválida");
                 return;
             }
+            String cuponUsado = txtCuponUsar.getText().trim();
+            boolean aplicaDescuento = false;
+            if (!cuponUsado.isEmpty()) {
+                if (principal.existeCupon(cuponUsado)) {
+                    aplicaDescuento = true;
+                } else {
+                    javax.swing.JOptionPane.showMessageDialog(this, "CUPON NO DISPONIBLE");
+                    return;
+                }
+            }
             int confirmacion = javax.swing.JOptionPane.showConfirmDialog(this,
                     "¿Confirmar venta de " + cantidad + " unidad(es) de " + producto.getNombre() + "?",
                     "Confirmar venta", javax.swing.JOptionPane.YES_NO_OPTION);
@@ -199,11 +219,17 @@ public class jdVender extends javax.swing.JDialog {
             boolean exito = producto.venderUnidades(cantidad);
             if (exito) {
                 double total = producto.getPrecio() * cantidad;
+                if (aplicaDescuento) {
+                    total = total * 0.85;
+                }
                 txtTotal.setText(String.valueOf(total));
                 String cupon = producto.generarCupon(cantidad);
                 String mensaje = "Venta exitosa - Total: " + total;
+                if (aplicaDescuento) {
+                    mensaje += " (15% de descuento aplicado con cupón " + cuponUsado + ")";
+                }
                 if (!cupon.equals("")) {
-                    mensaje += " - Cupón: " + cupon;
+                    mensaje += " - Cupón generado: " + cupon;
                 }
                 if (producto.getStock() == 0) {
                     principal.eliminarProducto(producto);
@@ -214,6 +240,7 @@ public class jdVender extends javax.swing.JDialog {
                         mensaje += "\n⚠ Alerta de stock bajo: quedan solo " + producto.getStock() + " unidades de " + producto.getNombre();
                     }
                 }
+                principal.registrarVenta(new modelo.Venta(producto.getId(), producto.getNombre(), cantidad, total, cupon, aplicaDescuento ? cuponUsado : ""));
                 javax.swing.JOptionPane.showMessageDialog(this, mensaje);
                 dispose();
             } else {
@@ -277,9 +304,11 @@ public class jdVender extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JTextField txtCantDisponible;
     private javax.swing.JTextField txtCantidadVenta;
+    private javax.swing.JTextField txtCuponUsar;
     private javax.swing.JTextField txtNombre;
     private javax.swing.JTextField txtResultado;
     private javax.swing.JTextField txtTotal;

@@ -12,6 +12,7 @@ import javax.swing.JOptionPane;
 import modelo.Producto;
 import modelo.Perfume;
 import modelo.ProductoCuidado;
+import modelo.Venta;
 import java.io.*;
 
 /**
@@ -23,6 +24,7 @@ import java.io.*;
 public final class Menu extends javax.swing.JFrame {
     
     private final ArrayList<Producto> productos = new ArrayList<>();
+    private final ArrayList<Venta> ventas = new ArrayList<>();
 
     public void agregarProducto(Producto p) {
         productos.add(p);
@@ -43,12 +45,30 @@ public final class Menu extends javax.swing.JFrame {
         return false;
     }
 
+    public void registrarVenta(Venta v) {
+        ventas.add(v);
+        guardarVentasEnArchivo();
+    }
+
+    public boolean existeCupon(String codigo) {
+        for (Venta v : ventas) {
+            if (v.getCupon() != null && v.getCupon().equalsIgnoreCase(codigo)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public ArrayList<Venta> getVentas() {
+        return ventas;
+    }
+
     public void actualizarTabla() {
         DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
         modelo.setRowCount(0);
         for (Producto p : productos) {
             String tipo = (p instanceof Perfume) ? "Perfume" : "Producto de Cuidado";
-            modelo.addRow(new Object[]{p.getNombre(), tipo, p.getPrecio(), p.getStock()});
+            modelo.addRow(new Object[]{p.getId(), p.getNombre(), tipo, p.getPrecio(), p.getStock()});
         }
         guardarEnArchivo();
     }
@@ -63,6 +83,7 @@ public final class Menu extends javax.swing.JFrame {
         aplicarResaltado();
         aplicarEstilos();
         cargarDesdeArchivo();
+        cargarVentasDesdeArchivo();
         actualizarTabla();
     }
 
@@ -83,6 +104,10 @@ public final class Menu extends javax.swing.JFrame {
         bEliminar.setForeground(java.awt.Color.WHITE);
         bEliminar.setFont(bEliminar.getFont().deriveFont(java.awt.Font.BOLD));
 
+        bVentas.setBackground(new java.awt.Color(94, 53, 177));
+        bVentas.setForeground(java.awt.Color.WHITE);
+        bVentas.setFont(bVentas.getFont().deriveFont(java.awt.Font.BOLD));
+
         tablaProductos.setRowHeight(24);
         tablaProductos.getTableHeader().setBackground(new java.awt.Color(55, 71, 79));
         tablaProductos.getTableHeader().setForeground(java.awt.Color.WHITE);
@@ -97,6 +122,7 @@ public final class Menu extends javax.swing.JFrame {
     }
     }
 
+    //El motorcito
         @SuppressWarnings("unchecked")
         private void cargarDesdeArchivo() {
         File archivo = new File("inventario.dat");
@@ -105,12 +131,36 @@ public final class Menu extends javax.swing.JFrame {
                 ArrayList<Producto> cargados = (ArrayList<Producto>) ois.readObject();
                 productos.clear();
                 productos.addAll(cargados);
+                Producto.sincronizarContador(productos);
             } catch (IOException | ClassNotFoundException e) {
                 JOptionPane.showMessageDialog(this, "Error al cargar: " + e.getMessage());
             }
         }
     }
     
+    private void guardarVentasEnArchivo() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("ventas.dat"))) {
+            oos.writeObject(ventas);
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Error al guardar ventas: " + e.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void cargarVentasDesdeArchivo() {
+        File archivo = new File("ventas.dat");
+        if (archivo.exists()) {
+            try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(archivo))) {
+                ArrayList<Venta> cargadas = (ArrayList<Venta>) ois.readObject();
+                ventas.clear();
+                ventas.addAll(cargadas);
+                Venta.sincronizarContador(ventas);
+            } catch (IOException | ClassNotFoundException e) {
+                JOptionPane.showMessageDialog(this, "Error al cargar ventas: " + e.getMessage());
+            }
+        }
+    }
+
     private void aplicarResaltado() {
     tablaProductos.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
         
@@ -143,6 +193,7 @@ public final class Menu extends javax.swing.JFrame {
         bVender = new javax.swing.JButton();
         bEditar = new javax.swing.JButton();
         bEliminar = new javax.swing.JButton();
+        bVentas = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -162,21 +213,24 @@ public final class Menu extends javax.swing.JFrame {
         bEliminar.setText("ELIMINAR");
         bEliminar.addActionListener(this::bEliminarActionPerformed);
 
+        bVentas.setText("VENTAS");
+        bVentas.addActionListener(this::bVentasActionPerformed);
+
         jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Inventario"));
 
         tablaProductos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
             },
             new String [] {
-                "Nombre", "Tipo", "Precio", "Stock"
+                "ID", "Nombre", "Tipo", "Precio", "Stock"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false
+                false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -210,12 +264,14 @@ public final class Menu extends javax.swing.JFrame {
                     .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(bAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(41, 41, 41)
+                        .addGap(28, 28, 28)
                         .addComponent(bVender, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(56, 56, 56)
+                        .addGap(28, 28, 28)
                         .addComponent(bEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(bEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(28, 28, 28)
+                        .addComponent(bEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(28, 28, 28)
+                        .addComponent(bVentas, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -228,7 +284,8 @@ public final class Menu extends javax.swing.JFrame {
                     .addComponent(bAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(bVender, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(bEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(bEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(bEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bVentas, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(52, Short.MAX_VALUE))
         );
 
@@ -278,6 +335,11 @@ public final class Menu extends javax.swing.JFrame {
         }
     }
 
+    private void bVentasActionPerformed(java.awt.event.ActionEvent evt) {
+        jdVentas dialogo = new jdVentas(this, true, this);
+        dialogo.setVisible(true);
+    }
+
     /**
      * @param args the command line arguments
      */
@@ -309,6 +371,7 @@ public final class Menu extends javax.swing.JFrame {
     private javax.swing.JButton bEditar;
     private javax.swing.JButton bEliminar;
     private javax.swing.JButton bVender;
+    private javax.swing.JButton bVentas;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;

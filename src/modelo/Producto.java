@@ -12,17 +12,40 @@ package modelo;
 public abstract class Producto implements java.io.Serializable{
     
     public abstract boolean tieneStockBajo();
-    
-    
+
+    private static int contador = 0;
+
+    protected String id;
     protected String nombre;
     protected double precio;
     protected int stock;
-    
+
     //Bob
     public Producto(String nombre, double precio, int stock) {
         this.nombre = nombre;
         this.precio = precio;
         this.stock = stock;
+        contador++;
+        this.id = String.format("I%07d", contador);
+    }
+
+    // Recalcula el contador a partir de los productos cargados desde archivo,
+    // para que los nuevos ID sigan la numeración y no se repitan.
+    public static void sincronizarContador(java.util.List<Producto> lista) {
+        for (Producto p : lista) {
+            try {
+                int numero = Integer.parseInt(p.id.substring(1));
+                if (numero > contador) {
+                    contador = numero;
+                }
+            } catch (NumberFormatException | NullPointerException e) {
+                // producto sin id válido: se ignora
+            }
+        }
+    }
+
+    public String getId() {
+        return id;
     }
 
     //
