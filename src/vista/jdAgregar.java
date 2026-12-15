@@ -16,6 +16,7 @@ public class jdAgregar extends javax.swing.JDialog {
     public jdAgregar(java.awt.Frame parent, boolean modal, Menu principal) {
         super(parent, modal);
         initComponents();
+        aplicarEstilos();
         this.principal = principal;
     }
     
@@ -27,6 +28,16 @@ public class jdAgregar extends javax.swing.JDialog {
     public jdAgregar(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        aplicarEstilos();
+    }
+
+    private void aplicarEstilos() {
+        bGuardar.setBackground(new java.awt.Color(67, 160, 71));
+        bGuardar.setForeground(java.awt.Color.WHITE);
+        bGuardar.setFont(bGuardar.getFont().deriveFont(java.awt.Font.BOLD));
+        bCancelar.setBackground(new java.awt.Color(176, 190, 197));
+        bCancelar.setForeground(new java.awt.Color(38, 50, 56));
+        jPanel1.setBackground(new java.awt.Color(245, 247, 248));
     }
 
     /**
@@ -157,19 +168,35 @@ public class jdAgregar extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtNombreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNombreActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_txtNombreActionPerformed
 
     private void bGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuardarActionPerformed
-        // TODO add your handling code here:
-        
-        //AGREGAR
         try {
-        String nombre = txtNombre.getText();
+        String nombre = txtNombre.getText().trim();
+        if (nombre.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El nombre no puede estar vacío");
+            return;
+        }
+        if (principal.existeProducto(nombre)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Ya existe un producto con ese nombre");
+            return;
+        }
         double precio = Double.parseDouble(txtPrecio.getText());
+        if (precio <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El precio debe ser mayor a 0");
+            return;
+        }
         int stock = Integer.parseInt(txtStock.getText());
+        if (stock < 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El stock no puede ser negativo");
+            return;
+        }
+        String dato = txtDato.getText().trim();
+        if (dato.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Completa la descripción del producto");
+            return;
+        }
         String tipo = (String) cmbTipo.getSelectedItem();
-        String dato = txtDato.getText();
 
         modelo.Producto nuevo;
         if (tipo.equals("Perfume")) {
@@ -186,7 +213,6 @@ public class jdAgregar extends javax.swing.JDialog {
     }//GEN-LAST:event_bGuardarActionPerformed
 
     private void bCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bCancelarActionPerformed
-        // TODO add your handling code here:
         dispose();
     }//GEN-LAST:event_bCancelarActionPerformed
 

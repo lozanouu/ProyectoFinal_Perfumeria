@@ -34,6 +34,15 @@ public final class Menu extends javax.swing.JFrame {
         actualizarTabla();
     }
 
+    public boolean existeProducto(String nombre) {
+        for (Producto p : productos) {
+            if (p.getNombre().equalsIgnoreCase(nombre)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void actualizarTabla() {
         DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
         modelo.setRowCount(0);
@@ -41,6 +50,7 @@ public final class Menu extends javax.swing.JFrame {
             String tipo = (p instanceof Perfume) ? "Perfume" : "Producto de Cuidado";
             modelo.addRow(new Object[]{p.getNombre(), tipo, p.getPrecio(), p.getStock()});
         }
+        guardarEnArchivo();
     }
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Menu.class.getName());
@@ -51,8 +61,32 @@ public final class Menu extends javax.swing.JFrame {
     public Menu() {
         initComponents();
         aplicarResaltado();
+        aplicarEstilos();
         cargarDesdeArchivo();
         actualizarTabla();
+    }
+
+    private void aplicarEstilos() {
+        bAgregar.setBackground(new java.awt.Color(67, 160, 71));
+        bAgregar.setForeground(java.awt.Color.WHITE);
+        bAgregar.setFont(bAgregar.getFont().deriveFont(java.awt.Font.BOLD));
+
+        bVender.setBackground(new java.awt.Color(30, 136, 229));
+        bVender.setForeground(java.awt.Color.WHITE);
+        bVender.setFont(bVender.getFont().deriveFont(java.awt.Font.BOLD));
+
+        bEditar.setBackground(new java.awt.Color(251, 140, 0));
+        bEditar.setForeground(java.awt.Color.WHITE);
+        bEditar.setFont(bEditar.getFont().deriveFont(java.awt.Font.BOLD));
+
+        bEliminar.setBackground(new java.awt.Color(229, 57, 53));
+        bEliminar.setForeground(java.awt.Color.WHITE);
+        bEliminar.setFont(bEliminar.getFont().deriveFont(java.awt.Font.BOLD));
+
+        tablaProductos.setRowHeight(24);
+        tablaProductos.getTableHeader().setBackground(new java.awt.Color(55, 71, 79));
+        tablaProductos.getTableHeader().setForeground(java.awt.Color.WHITE);
+        tablaProductos.getTableHeader().setFont(tablaProductos.getTableHeader().getFont().deriveFont(java.awt.Font.BOLD));
     }
     
     private void guardarEnArchivo() {
@@ -107,6 +141,8 @@ public final class Menu extends javax.swing.JFrame {
 
         bAgregar = new javax.swing.JButton();
         bVender = new javax.swing.JButton();
+        bEditar = new javax.swing.JButton();
+        bEliminar = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -119,6 +155,12 @@ public final class Menu extends javax.swing.JFrame {
 
         bVender.setText("VENDER");
         bVender.addActionListener(this::bVenderActionPerformed);
+
+        bEditar.setText("EDITAR");
+        bEditar.addActionListener(this::bEditarActionPerformed);
+
+        bEliminar.setText("ELIMINAR");
+        bEliminar.addActionListener(this::bEliminarActionPerformed);
 
         jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Inventario"));
 
@@ -163,15 +205,17 @@ public final class Menu extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(142, 142, 142)
                         .addComponent(bAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(67, 67, 67)
-                        .addComponent(bVender, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(41, 41, 41)
+                        .addComponent(bVender, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(56, 56, 56)
+                        .addComponent(bEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(bEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -182,7 +226,9 @@ public final class Menu extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(bAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(bVender, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(bVender, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(52, Short.MAX_VALUE))
         );
 
@@ -205,6 +251,32 @@ public final class Menu extends javax.swing.JFrame {
         jdVender dialogo = new jdVender(this, true, this, seleccionado);
         dialogo.setVisible(true);
     }//GEN-LAST:event_bVenderActionPerformed
+
+    private void bEditarActionPerformed(java.awt.event.ActionEvent evt) {
+        int fila = tablaProductos.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un producto primero");
+            return;
+        }
+        Producto seleccionado = productos.get(fila);
+        jdEditar dialogo = new jdEditar(this, true, this, seleccionado);
+        dialogo.setVisible(true);
+    }
+
+    private void bEliminarActionPerformed(java.awt.event.ActionEvent evt) {
+        int fila = tablaProductos.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un producto primero");
+            return;
+        }
+        Producto seleccionado = productos.get(fila);
+        int confirmacion = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar " + seleccionado.getNombre() + " del inventario?",
+                "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            eliminarProducto(seleccionado);
+        }
+    }
 
     /**
      * @param args the command line arguments
@@ -234,6 +306,8 @@ public final class Menu extends javax.swing.JFrame {
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bAgregar;
+    private javax.swing.JButton bEditar;
+    private javax.swing.JButton bEliminar;
     private javax.swing.JButton bVender;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;

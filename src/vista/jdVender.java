@@ -23,11 +23,23 @@ public class jdVender extends javax.swing.JDialog {
     public jdVender(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        aplicarEstilos();
+    }
+
+    private void aplicarEstilos() {
+        bConfirmar.setBackground(new java.awt.Color(30, 136, 229));
+        bConfirmar.setForeground(java.awt.Color.WHITE);
+        bConfirmar.setFont(bConfirmar.getFont().deriveFont(java.awt.Font.BOLD));
+        bCancelar.setBackground(new java.awt.Color(176, 190, 197));
+        bCancelar.setForeground(new java.awt.Color(38, 50, 56));
+        jPanel1.setBackground(new java.awt.Color(245, 247, 248));
+        txtTotal.setFont(txtTotal.getFont().deriveFont(java.awt.Font.BOLD));
     }
 
     public jdVender(java.awt.Frame parent, boolean modal, Menu principal, Producto producto) {
     super(parent, modal);
     initComponents();
+    aplicarEstilos();
     this.principal = principal;
     this.producto = producto;
     txtNombre.setText(producto.getNombre());
@@ -174,6 +186,16 @@ public class jdVender extends javax.swing.JDialog {
     private void bConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bConfirmarActionPerformed
         try {
             int cantidad = Integer.parseInt(txtCantidadVenta.getText());
+            if (cantidad <= 0) {
+                txtResultado.setText("Cantidad inválida");
+                return;
+            }
+            int confirmacion = javax.swing.JOptionPane.showConfirmDialog(this,
+                    "¿Confirmar venta de " + cantidad + " unidad(es) de " + producto.getNombre() + "?",
+                    "Confirmar venta", javax.swing.JOptionPane.YES_NO_OPTION);
+            if (confirmacion != javax.swing.JOptionPane.YES_OPTION) {
+                return;
+            }
             boolean exito = producto.venderUnidades(cantidad);
             if (exito) {
                 double total = producto.getPrecio() * cantidad;
@@ -188,6 +210,9 @@ public class jdVender extends javax.swing.JDialog {
                     mensaje += "\nSe vendieron todas las unidades disponibles. " + producto.getNombre() + " ya no tiene existencias y fue eliminado del inventario";
                 } else {
                     principal.actualizarTabla();
+                    if (producto.tieneStockBajo()) {
+                        mensaje += "\n⚠ Alerta de stock bajo: quedan solo " + producto.getStock() + " unidades de " + producto.getNombre();
+                    }
                 }
                 javax.swing.JOptionPane.showMessageDialog(this, mensaje);
                 dispose();
